@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmoGo Data Export</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --border: #e2dfd7;
+      --primary: #6b8370;
+      --primary-hover: #586e5c;
+      --text: #2f3330;
+      --muted: #666b66;
+      --pass-bg: #e7f0e9;
+      --pass-text: #2f5b3a;
+      --pending-bg: #f4ece3;
+      --pending-text: #7a542e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 60px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      background-color: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: #eef2ef;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .summary-note {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      background-color: #faf9f6;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-pass {
+      background-color: var(--pass-bg);
+      color: var(--pass-text);
+    }
+
+    .badge-pending {
+      background-color: var(--pending-bg);
+      color: var(--pending-text);
+    }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>EmoGo Data Export</h1>
+        <p class="subtitle">All timestamps are stored and displayed in UTC.</p>
+      </div>
+      <a class="btn" href="/export/all">Download All Data (ZIP)</a>
+    </header>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Data Collection Summary</h2>
+      </div>
+      <p class="summary-note">
+        Assignment requirement per data type: at least 3 records AND time span (Latest - First) strictly greater than 12 hours.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data Type</th>
+              <th>Total Records</th>
+              <th>First Record (UTC)</th>
+              <th>Latest Record (UTC)</th>
+              <th>Time Span (Hours)</th>
+              <th>Requirement Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in summary %}
+            <tr>
+              <td>{{ item.label }}</td>
+              <td>{{ item.total }}</td>
+              <td class="mono">{{ item.first_timestamp }}</td>
+              <td class="mono">{{ item.latest_timestamp }}</td>
+              <td>{{ item.span_hours }}</td>
+              <td>
+                {% if item.passed %}
+                  <span class="badge badge-pass">Passed</span>
+                {% else %}
+                  <span class="badge badge-pending">Not yet met</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Section 1: Sentiment Records</h2>
+        <a class="btn btn-secondary btn-small" href="/export/sentiments">Download CSV</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Participant ID</th>
+              <th>Mood Score (1-5)</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if sentiments %}
+              {% for row in sentiments %}
+              <tr>
+                <td class="mono">{{ row.participant_id }}</td>
+                <td>{{ row.mood_score }}</td>
+                <td class="mono">{{ row.timestamp_utc }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="3" class="empty-row">No sentiment records yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Section 2: GPS Records</h2>
+        <a class="btn btn-secondary btn-small" href="/export/locations">Download CSV</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Participant ID</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
+              <th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if locations %}
+              {% for row in locations %}
+              <tr>
+                <td class="mono">{{ row.participant_id }}</td>
+                <td class="mono">{{ row.latitude }}</td>
+                <td class="mono">{{ row.longitude }}</td>
+                <td class="mono">{{ row.timestamp_utc }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="empty-row">No GPS records yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Section 3: Video Diary Records</h2>
+        <a class="btn btn-secondary btn-small" href="/export/vlogs">Download Metadata CSV</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Participant ID</th>
+              <th>Filename</th>
+              <th>Timestamp (UTC)</th>
+              <th>Video File</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if vlogs %}
+              {% for row in vlogs %}
+              <tr>
+                <td class="mono">{{ row.participant_id }}</td>
+                <td>{{ row.filename }}</td>
+                <td class="mono">{{ row.timestamp_utc }}</td>
+                <td>
+                  <a class="btn btn-secondary btn-small" href="/vlogs/{{ row.id }}/download">Download video</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="empty-row">No video diary records yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
