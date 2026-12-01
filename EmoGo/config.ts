@@ -2,7 +2,7 @@
 // Update API_BASE_URL to your deployed HTTPS backend URL (e.g. Render) before building the Android Preview APK.
 // Do NOT use localhost in the final APK build.
 export const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL || 'https://YOUR-BACKEND-URL.onrender.com';
+  process.env.EXPO_PUBLIC_API_BASE_URL || 'https://emogo.onrender.com';
 
 export const APP_CONFIG = {
   // Maximum duration for each video diary recording (in seconds)
